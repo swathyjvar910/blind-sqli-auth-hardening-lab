@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auth & SQLi Hardening Lab (Patched)</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 680px; margin: 40px auto; padding: 0 16px; background: #f4f8f6; }
+    .card { background: #fff; padding: 20px; border-radius: 8px; margin-bottom: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    h2 { margin-top: 0; font-size: 1.15rem; }
+    label { display: block; margin-top: 10px; font-weight: bold; font-size: 0.9rem; }
+    input { width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box; }
+    button { margin-top: 14px; padding: 9px 16px; cursor: pointer; }
+    .result { margin-top: 14px; padding: 10px; border-radius: 4px; background: #eef6f1; white-space: pre-wrap; font-family: monospace; font-size: 0.85rem; }
+    .safe { color: #166534; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <p class="safe">Local Lab Only — Hardened App (Port 3001)</p>
+
+  <div class="card">
+    <h2>1. Login Form (Parameterized + bcrypt + Generic Errors + Lockout)</h2>
+    <form id="loginForm">
+      <label for="username">Username</label>
+      <input id="username" name="username" type="text" placeholder="e.g., alice_lab" required />
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" placeholder="Enter test password" required />
+
+      <button type="submit">Sign In</button>
+    </form>
+    <div id="loginResult" class="result">Waiting for login request...</div>
+  </div>
+
+  <div class="card">
+    <h2>2. User Lookup Check (Parameterized Query)</h2>
+    <form id="lookupForm">
+      <label for="lookupUser">Username to Check</label>
+      <input id="lookupUser" name="username" type="text" placeholder="e.g., alice_lab" required />
+
+      <button type="submit">Check User</button>
+    </form>
+    <div id="lookupResult" class="result">Waiting for lookup request...</div>
+  </div>
+
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      const res = await fetch('/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      document.getElementById('loginResult').textContent = JSON.stringify(data, null, 2);
+    });
+
+    document.getElementById('lookupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('lookupUser').value;
+      const start = performance.now();
+      const res = await fetch(`/user-check?username=${encodeURIComponent(username)}`);
+      const elapsed = Math.round(performance.now() - start);
+      const data = await res.json();
+      document.getElementById('lookupResult').textContent =
+        `Response Time: ${elapsed} ms\n` + JSON.stringify(data, null, 2);
+    });
+  </script>
+</body>
+</html>

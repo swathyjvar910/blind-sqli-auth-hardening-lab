@@ -1,0 +1,5 @@
+| Lab Scenario | OWASP Top 10 | MITRE ATT&CK | Vulnerable Behavior | Hardening & Detection |
+| --- | --- | --- | --- | --- |
+| Boolean & Time-Based Blind SQLi (`/user-check`) | A03:2021 Injection | T1190 (Exploit Public-Facing Application) | String concatenation lets `AND 1=1`/`1=2` or `SLEEP()` alter results or latency | Parameterized queries (`?`), latency & SQL-pattern alerts in `log_analyzer.py` |
+| User Enumeration via Distinct Errors (`/login`) | A01:2021 Broken Access Control / A07:2021 Auth Failures | T1589 (Gather Victim Identity Information) | Different errors for unknown user vs. wrong password | Uniform `401` message (`Invalid username or password.`) |
+| Brute Force / Credential Guessing (`/login`) | A07:2021 Identification and Authentication Failures | T1110.001 (Password Guessing) | Unlimited retries with no lockout | `bcrypt` password verification, account lockout (`429`), failed-login spike alerts |
